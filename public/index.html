@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm/css/xterm.css" />
+  <style>
+    body { margin:0; background:black; display:flex; flex-direction:column; height:100vh; }
+    #terminal { flex:1; }
+    #toolbar {
+      display:flex;
+      flex-wrap:wrap;
+      background:#111;
+      padding:4px;
+      gap:4px;
+      justify-content:center;
+    }
+    #toolbar button {
+      background:#222;
+      color:white;
+      border:none;
+      padding:8px 10px;
+      font-size:14px;
+      border-radius:6px;
+    }
+  </style>
+</head>
+<body>
+  <div id="terminal"></div>
+  <div id="toolbar">
+    <button onclick="sendKey('\x1b')">Esc</button>
+    <button onclick="sendKey('\t')">Tab</button>
+    <button onclick="sendCtrl('c')">Ctrl+C</button>
+    <button onclick="sendCtrl('z')">Ctrl+Z</button>
+    <button onclick="sendCtrl('l')">Clear</button>
+    <button onclick="sendKey('|')">|</button>
+    <button onclick="sendKey('/')">/</button>
+    <button onclick="sendKey('-')">-</button>
+    <button onclick="sendKey('_')">_</button>
+    <button onclick="sendKey('~')">~</button>
+    <button onclick="sendKey('↑')">↑</button>
+    <button onclick="sendKey('↓')">↓</button>
+    <button onclick="sendKey('←')">←</button>
+    <button onclick="sendKey('→')">→</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xterm/lib/xterm.js"></script>
+  <script>
+    const term = new Terminal({ cursorBlink: true });
+    term.open(document.getElementById('terminal'));
+
+    const ws = new WebSocket(`wss://${location.host}`);
+    ws.onmessage = (e) => term.write(e.data);
+    term.onData(data => ws.send(data));
+
+    function sendKey(key) {
+      ws.send(key);
+      term.focus();
+    }
+
+    function sendCtrl(letter) {
+      ws.send(String.fromCharCode(letter.charCodeAt(0) - 96));
+      term.focus();
+    }
+  </script>
+</body>
+</html>
